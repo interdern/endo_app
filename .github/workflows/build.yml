@@ -1,0 +1,20 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scikit-learn joblib pyinstaller
+      - run: pyinstaller --onefile --windowed --add-data "endothelium_model.pkl;." --add-data "scaler.pkl;." --add-data "label_mapping.pkl;." --hidden-import=sklearn --hidden-import=sklearn.ensemble --hidden-import=sklearn.tree --hidden-import=sklearn.preprocessing --hidden-import=sklearn.utils --hidden-import=sklearn.exceptions app_gui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app_gui
+          path: dist/app_gui.exe
